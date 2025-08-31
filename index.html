@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALCUL DE TIERS-TEMPS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="card w-full max-w-md p-8 space-y-6">
+        <h1 class="text-3xl font-bold text-center text-gray-800">CALCUL DE TIERS-TEMPS</h1>
+        <p class="text-center text-gray-600">Entrez la durée et l'heure de début de l'examen pour calculer le temps supplémentaire et l'heure de fin.</p>
+
+        <div class="space-y-4">
+            <div>
+                <label for="duree" class="block text-sm font-medium text-gray-700">Durée de l'examen (en minutes)</label>
+                <input type="number" id="duree" name="duree" min="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3 focus:border-indigo-500 focus:ring-indigo-500" placeholder="Ex: 120">
+            </div>
+            <div>
+                <label for="heureDebut" class="block text-sm font-medium text-gray-700">Heure de début</label>
+                <input type="time" id="heureDebut" name="heureDebut" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-3 focus:border-indigo-500 focus:ring-indigo-500">
+            </div>
+
+            <button id="calculerBtn" class="btn-primary w-full py-3 rounded-md font-semibold text-lg">
+                Calculer
+            </button>
+        </div>
+
+        <div id="resultats" class="hidden space-y-4 text-center">
+            <h2 class="text-xl font-semibold text-gray-800">Résultats</h2>
+            <div class="bg-gray-100 p-4 rounded-md space-y-2">
+                <p class="text-lg text-gray-700">Temps supplémentaire : <span id="tempsSupp" class="font-bold text-indigo-600"></span> minutes</p>
+                <p class="text-lg text-gray-700">Nouvelle durée totale : <span id="dureeTotale" class="font-bold text-indigo-600"></span> minutes</p>
+                <p class="text-lg text-gray-700">Heure de fin de l'examen : <span id="heureFin" class="font-bold text-indigo-600"></span></p>
+            </div>
+            <div id="messageBox" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-md relative" role="alert">
+                <strong class="font-bold">Erreur :</strong>
+                <span id="messageText" class="block sm:inline"></span>
+            </div>
+        </div>
+
+        <div class="pt-6 text-center">
+            <a href="#loi" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition duration-300">
+                Comprendre le texte de loi
+            </a>
+        </div>
+    </div>
+
+    <div id="loi" class="card w-full max-w-md p-8 mt-8 space-y-6">
+        <h2 class="text-2xl font-bold text-center text-gray-800">Texte de loi sur le tiers-temps</h2>
+        <p class="text-gray-700">
+            En France, l'attribution d'un temps supplémentaire pour les examens et concours est encadrée par le cadre légal du handicap. Le tiers-temps est principalement régi par la **Loi n° 2005-102 du 11 février 2005** pour l'égalité des droits et des chances, la participation et la citoyenneté des personnes handicapées.
+        </p>
+        <p class="text-gray-700">
+            Cette loi établit le droit à la compensation du handicap, y compris les aménagements d'épreuves. La mise en application concrète est détaillée par des circulaires ministérielles, qui précisent les conditions d'obtention de cet aménagement, notamment par la présentation d'une attestation de la Maison départementale des personnes handicapées (MDPH) ou d'un service de médecine scolaire.
+        </p>
+        <div class="pt-4 text-center">
+            <a href="#" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition duration-300">
+                Retour
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const dureeInput = document.getElementById('duree');
+        const heureDebutInput = document.getElementById('heureDebut');
+        const calculerBtn = document.getElementById('calculerBtn');
+        const resultatsDiv = document.getElementById('resultats');
+        const tempsSuppSpan = document.getElementById('tempsSupp');
+        const dureeTotaleSpan = document.getElementById('dureeTotale');
+        const heureFinSpan = document.getElementById('heureFin');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+
+        // Fonction pour afficher un message d'erreur
+        function showMessage(message) {
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+        }
+
+        // Fonction pour cacher le message d'erreur
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        calculerBtn.addEventListener('click', () => {
+            hideMessage();
+            const duree = parseFloat(dureeInput.value);
+            const heureDebut = heureDebutInput.value;
+
+            // Valider les entrées
+            if (isNaN(duree) || duree <= 0) {
+                showMessage("Veuillez entrer une durée valide (un nombre positif).");
+                resultatsDiv.classList.add('hidden');
+                return;
+            }
+            if (!heureDebut) {
+                showMessage("Veuillez entrer une heure de début.");
+                resultatsDiv.classList.add('hidden');
+                return;
+            }
+
+            // Calcul du tiers-temps (1/3 de la durée)
+            const tempsSupplementaire = Math.ceil(duree / 3);
+            const dureeTotale = duree + tempsSupplementaire;
+
+            // Convertir l'heure de début en minutes
+            const [heures, minutes] = heureDebut.split(':').map(Number);
+            const totalMinutesDebut = heures * 60 + minutes;
+
+            // Calculer l'heure de fin en minutes
+            const totalMinutesFin = totalMinutesDebut + dureeTotale;
+
+            // Convertir les minutes totales de fin en format HH:MM
+            const heuresFin = Math.floor(totalMinutesFin / 60) % 24;
+            const minutesFin = totalMinutesFin % 60;
+            
+            const heureFinFormatee = `${String(heuresFin).padStart(2, '0')}:${String(minutesFin).padStart(2, '0')}`;
+
+
+            // Mettre à jour l'interface utilisateur
+            tempsSuppSpan.textContent = tempsSupplementaire;
+            dureeTotaleSpan.textContent = dureeTotale;
+            heureFinSpan.textContent = heureFinFormatee;
+            resultatsDiv.classList.remove('hidden');
+        });
+    </script>
+
+</body>
+</html>
